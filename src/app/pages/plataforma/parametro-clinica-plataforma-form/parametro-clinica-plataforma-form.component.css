@@ -1,0 +1,23 @@
+.plat-form-header .plat-header-actions {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.plat-form-card {
+  background: #fff;
+  border-radius: 0.75rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  max-width: 640px;
+}
+
+.plat-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e2e8f0;
+}

@@ -1,0 +1,225 @@
+<div class="login-page">
+  <nav class="login-navbar">
+    <button type="button" class="nav-btn" (click)="openPlanesModal()" title="Conoce nuestros planes">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z"/>
+      </svg>
+      <span>Conoce nuestros planes</span>
+    </button>
+    <button type="button" class="nav-btn" (click)="openSolicitudModal()" title="Solicita un usuario de pruebas">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <line x1="19" y1="8" x2="19" y2="14"/>
+        <line x1="22" y1="11" x2="16" y2="11"/>
+      </svg>
+      <span>Solicita un usuario de pruebas</span>
+    </button>
+  </nav>
+
+  <!-- Modal Conoce nuestros planes -->
+  <div class="modal-overlay" *ngIf="showPlanesModal" (click)="closePlanesModal()">
+    <div class="modal-box planes-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Conoce nuestros planes</h2>
+        <button type="button" class="modal-close" (click)="closePlanesModal()" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="planes-section" *ngIf="planes.length">
+          <h3>Comparativa de planes</h3>
+          <div class="table-wrap">
+            <table class="planes-table">
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Costo base</th>
+                  <th>Médicos incluidos</th>
+                  <th>Pacientes incluidos</th>
+                  <th>Almacenamiento</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of planes">
+                  <td>{{ p.plan }}</td>
+                  <td>{{ p.costo_base ?? '—' }}</td>
+                  <td>{{ p.medicos_incluidos ?? '—' }}</td>
+                  <td>{{ p.pacientes_incluidos ?? '—' }}</td>
+                  <td>{{ p.almacenamiento ?? '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="planes-section" *ngIf="addonsProgresivos.length">
+          <h3>Add-ons progresivos</h3>
+          <div class="table-wrap">
+            <table class="planes-table">
+              <thead>
+                <tr>
+                  <th>Complemento</th>
+                  <th>En Plan Profesional</th>
+                  <th>En Plan Clínica Core</th>
+                  <th>En Plan Clínica Pro</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of addonsProgresivos">
+                  <td>{{ row.complemento }}</td>
+                  <td>{{ row.en_plan_profesional ?? '—' }}</td>
+                  <td>{{ row.en_plan_clinica_core ?? '—' }}</td>
+                  <td>{{ row.en_plan_clinica_pro ?? '—' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p *ngIf="planesLoading" class="loading-text">Cargando planes...</p>
+        <p *ngIf="!planesLoading && !planes.length && !addonsProgresivos.length" class="no-data">No hay datos de planes disponibles.</p>
+        <div class="planes-note">
+          <p><strong>¿Superas los 50,000 pacientes o 50 médicos?</strong></p>
+          <p>Contáctanos para un plan personalizado (Enterprise) con servidor dedicado, backups de alta frecuencia y soporte presencial.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Solicita usuario de pruebas -->
+  <div class="modal-overlay" *ngIf="showSolicitudModal" (click)="closeSolicitudModal()">
+    <div class="modal-box solicitud-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Solicita un usuario de pruebas</h2>
+        <button type="button" class="modal-close" (click)="closeSolicitudModal()" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="solicitud-hint">Completa el formulario. Se creará tu usuario de pruebas con rol médico y recibirás las credenciales por email.</p>
+        <form [formGroup]="solicitudForm" (ngSubmit)="onSubmitSolicitud()" class="solicitud-form">
+          <div class="form-group">
+            <label for="s-nombre">Nombre *</label>
+            <input id="s-nombre" type="text" formControlName="nombre" placeholder="Ej. Juan">
+          </div>
+          <div class="form-group">
+            <label for="s-apellido">Apellido *</label>
+            <input id="s-apellido" type="text" formControlName="apellido" placeholder="Ej. Pérez">
+          </div>
+          <div class="form-group">
+            <label for="s-email">Email *</label>
+            <input id="s-email" type="email" formControlName="email" placeholder="tu@email.com">
+          </div>
+          <div class="form-group">
+            <label for="s-especialidad">Especialidad *</label>
+            <select id="s-especialidad" formControlName="especialidad_id" [disabled]="especialidadesLoading">
+              <option [ngValue]="null">Seleccione una especialidad</option>
+              <option *ngFor="let e of especialidades" [ngValue]="e.id">{{ e.nombre_especialidad }}</option>
+            </select>
+            <span *ngIf="especialidadesLoading" class="field-hint">Cargando...</span>
+          </div>
+          <div class="form-group">
+            <label for="s-telefono">Teléfono</label>
+            <input id="s-telefono" type="tel" formControlName="telefono" placeholder="Opcional">
+          </div>
+          <div class="form-group">
+            <label for="s-mensaje">Mensaje</label>
+            <textarea id="s-mensaje" formControlName="mensaje" rows="3" placeholder="Cuéntanos brevemente tu interés (opcional)"></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" (click)="closeSolicitudModal()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="solicitudForm.invalid || solicitudSending">
+              {{ solicitudSending ? 'Enviando...' : 'Enviar solicitud' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-split">
+    <!-- Panel izquierdo: imagen del médico + bloque azul -->
+    <div class="login-left">
+      <div class="login-left-image">
+        <img src="/assets/images/medico_demomed.png" alt="Médico" class="login-medico-img">
+      </div>
+      <div class="login-left-brand">
+        <h2 class="login-left-title">Bienvenido a DemoMed</h2>
+        <p class="login-left-desc">Tu plataforma para gestionar consultas, pacientes, historias clínicas e informes médicos desde un solo lugar.</p>
+      </div>
+    </div>
+
+    <!-- Panel derecho: formulario -->
+    <div class="login-right">
+      <div class="login-card">
+        <div class="login-header">
+          <img src="assets/logos/clinica/logo-demomed-solo.png" alt="DemoMed" class="logo-image">
+          <h1 class="login-heading">Iniciar sesión</h1>
+          <p class="login-subheading">Ingresa tus credenciales para acceder a tu cuenta</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+          <div class="form-group">
+            <label for="username">Usuario</label>
+            <input
+              type="text"
+              id="username"
+              formControlName="username"
+              placeholder="Ingresa tu usuario"
+              [class.error]="loginForm.get('username')?.invalid && loginForm.get('username')?.touched"
+            >
+            <div *ngIf="loginForm.get('username')?.invalid && loginForm.get('username')?.touched" class="error-message">
+              El usuario es requerido
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <div class="password-input-container">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                id="password"
+                formControlName="password"
+                placeholder="Ingresa tu contraseña"
+                [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+                class="password-input"
+              >
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="togglePasswordVisibility()"
+                [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              >
+                <span class="password-icon">{{ showPassword ? '🙈' : '👁️' }}</span>
+              </button>
+            </div>
+            <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="error-message">
+              La contraseña es requerida
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="login-btn"
+            [disabled]="loginForm.invalid || isLoading || isRateLimited"
+            [class.loading]="isLoading"
+            [class.rate-limited]="isRateLimited"
+          >
+            <span *ngIf="!isLoading && !isRateLimited">Iniciar Sesión</span>
+            <span *ngIf="isLoading">Iniciando...</span>
+            <span *ngIf="isRateLimited">Bloqueado ({{ getFormattedTimeRemaining() }})</span>
+          </button>
+
+          <div class="forgot-password-container">
+            <a routerLink="/forgot-password" class="forgot-password-link">
+              ¿Olvidaste tu contraseña?
+            </a>
+          </div>
+
+          <div *ngIf="errorMessage" class="error-message">
+            {{ errorMessage }}
+          </div>
+        </form>
+
+        <div class="copyright">
+          <p>&copy; {{ currentYear }} <a href="https://codes-labs.com" target="_blank" rel="noopener noreferrer" class="copyright-link">Codes-Labs</a>. Todos los derechos reservados.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

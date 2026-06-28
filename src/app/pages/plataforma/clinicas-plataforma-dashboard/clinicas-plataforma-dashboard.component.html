@@ -1,0 +1,341 @@
+<div class="plat-page">
+  <div class="plat-header">
+    <div>
+      <h1 class="plat-title">Dashboard · Plataforma</h1>
+      <p class="plat-sub">
+        Resumen global: clínicas y uso de cupos. El tope numérico toma
+        <code>parametros_clinicas</code> si hay fila activa y vigente para el alias; si no, el plan
+        (<code>planes_comparativos</code>).
+      </p>
+    </div>
+    <div class="plat-header-actions">
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">Nueva clínica</button>
+    </div>
+  </div>
+
+  <div class="plat-summary" *ngIf="!loading">
+    <div class="plat-card stat">
+      <span class="stat-label">Clínicas</span>
+      <span class="stat-value">{{ rows.length }}</span>
+    </div>
+    <div class="plat-card stat">
+      <span class="stat-label">Médicos (total)</span>
+      <span class="stat-value">{{ totalMedicos }}</span>
+    </div>
+    <div class="plat-card stat">
+      <span class="stat-label">Pacientes (total)</span>
+      <span class="stat-value">{{ totalPacientes }}</span>
+    </div>
+  </div>
+
+  <div class="plat-loading" *ngIf="loading">Cargando…</div>
+
+  <div class="plat-table-wrap" *ngIf="!loading">
+    <table class="plat-table">
+      <thead>
+        <tr>
+          <th>Clínica</th>
+          <th>Alias</th>
+          <th>Admin clínica</th>
+          <th>Estado</th>
+          <th>Plan</th>
+          <th>Médicos</th>
+          <th>Pacientes</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rows">
+          <td>
+            <div class="cell-title">{{ r.nombre_clinica }}</div>
+            <div class="cell-muted" *ngIf="r.descripcion">
+              {{ (r.descripcion || '').length > 80 ? (r.descripcion | slice : 0 : 80) + '…' : r.descripcion }}
+            </div>
+          </td>
+          <td><code class="alias">{{ r.alias }}</code></td>
+          <td class="cell-admin-clinica">
+            <span *ngIf="r.administradores_clinica; else sinAdmin" class="admin-clinica-text">{{ r.administradores_clinica }}</span>
+            <ng-template #sinAdmin>
+              <span class="cell-muted">—</span>
+            </ng-template>
+          </td>
+          <td>
+            <span class="badge" [class.badge-on]="r.activa" [class.badge-off]="!r.activa">
+              {{ r.activa ? 'Activa' : 'Inactiva' }}
+            </span>
+          </td>
+          <td class="cell-plan">
+            <div class="plan-name">{{ planEtiqueta(r) }}</div>
+            <div class="cell-muted" *ngIf="r.plan_catalogo_costo_base">Costo base: {{ r.plan_catalogo_costo_base }}</div>
+            <div class="cell-muted" *ngIf="r.plan_catalogo_medicos_incluidos || r.plan_catalogo_pacientes_incluidos">
+              Incluye: médicos {{ r.plan_catalogo_medicos_incluidos || '—' }} · pac.
+              {{ r.plan_catalogo_pacientes_incluidos || '—' }}
+            </div>
+            <div class="cell-muted" *ngIf="r.plan_catalogo_almacenamiento">{{ r.plan_catalogo_almacenamiento }}</div>
+          </td>
+          <td>
+            <div class="uso">{{ usoLabel(r.total_medicos, topeMedicos(r)) }}</div>
+            <div class="bar" *ngIf="topeMedicos(r) != null && (topeMedicos(r) || 0) > 0">
+              <div
+                class="bar-fill"
+                [class.bar-warn]="overQuota(r.total_medicos, topeMedicos(r))"
+                [style.width.%]="usoPct(r.total_medicos, topeMedicos(r))"></div>
+            </div>
+          </td>
+          <td>
+            <div class="uso">{{ usoLabel(r.total_pacientes, topePacientes(r)) }}</div>
+            <div class="bar" *ngIf="topePacientes(r) != null && (topePacientes(r) || 0) > 0">
+              <div
+                class="bar-fill bar-fill-pac"
+                [class.bar-warn]="overQuota(r.total_pacientes, topePacientes(r))"
+                [style.width.%]="usoPct(r.total_pacientes, topePacientes(r))"></div>
+            </div>
+          </td>
+          <td class="cell-actions">
+            <button type="button" class="btn btn-sm btn-edit" (click)="abrirEditar(r)">Editar</button>
+          </td>
+        </tr>
+        <tr *ngIf="rows.length === 0">
+          <td colspan="8" class="plat-empty">No hay clínicas registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal crear -->
+<div class="modal-backdrop" *ngIf="modalMode === 'crear'" (click)="cerrarModal()"></div>
+<div class="modal-panel" *ngIf="modalMode === 'crear'" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+  <div class="modal-head">
+    <h2>Nueva clínica</h2>
+    <button type="button" class="modal-x" (click)="cerrarModal()" [disabled]="saving">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label>Alias <span class="req">*</span></label>
+      <input class="inp" [(ngModel)]="crear.alias" name="c_alias" placeholder="ej. clinica_central" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Nombre <span class="req">*</span></label>
+      <input class="inp" [(ngModel)]="crear.nombre_clinica" name="c_nom" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Descripción</label>
+      <textarea class="inp ta" [(ngModel)]="crear.descripcion" name="c_desc" rows="2" [disabled]="saving"></textarea>
+    </div>
+    <div class="field">
+      <label>Plan (<code>planes_comparativos</code>)</label>
+      <select class="inp" [(ngModel)]="crear.plan_id" name="c_plan_id" [disabled]="saving">
+        <option [ngValue]="null">Sin plan</option>
+        <option *ngFor="let pl of planes" [ngValue]="pl.id">{{ pl.plan }}</option>
+      </select>
+    </div>
+
+    <div class="field field-check plat-admin-toggle">
+      <label>
+        <input type="checkbox" [(ngModel)]="crear.crear_admin_clinica" name="c_admin_on" [disabled]="saving" />
+        Crear usuario administrador de esta clínica
+      </label>
+      <p class="field-hint">Rol <code>administrador_clinica</code>, acceso al dashboard operativo de la clínica.</p>
+    </div>
+
+    <ng-container *ngIf="crear.crear_admin_clinica">
+      <div class="field">
+        <label>Usuario (login) <span class="req">*</span></label>
+        <input
+          class="inp"
+          [(ngModel)]="crear.admin_username"
+          name="c_admin_user"
+          autocomplete="off"
+          [disabled]="saving"
+        />
+      </div>
+      <div class="field">
+        <label>Email <span class="req">*</span></label>
+        <input
+          class="inp"
+          type="email"
+          [(ngModel)]="crear.admin_email"
+          name="c_admin_email"
+          autocomplete="off"
+          [disabled]="saving"
+        />
+      </div>
+      <div class="field">
+        <label>Contraseña inicial <span class="req">*</span></label>
+        <input
+          class="inp"
+          type="password"
+          [(ngModel)]="crear.admin_password"
+          name="c_admin_pass"
+          autocomplete="new-password"
+          [disabled]="saving"
+        />
+      </div>
+    </ng-container>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-ghost" (click)="cerrarModal()" [disabled]="saving">Cancelar</button>
+    <button type="button" class="btn btn-primary" (click)="guardarCrear()" [disabled]="saving">
+      {{ saving ? 'Guardando…' : 'Crear' }}
+    </button>
+  </div>
+</div>
+
+<!-- Modal editar -->
+<div class="modal-backdrop" *ngIf="modalMode === 'editar'" (click)="cerrarModal()"></div>
+<div class="modal-panel" *ngIf="modalMode === 'editar'" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+  <div class="modal-head">
+    <h2>Editar clínica</h2>
+    <button type="button" class="modal-x" (click)="cerrarModal()" [disabled]="saving">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label>Nombre</label>
+      <input class="inp" [(ngModel)]="edit.nombre_clinica" name="e_nom" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Descripción</label>
+      <textarea class="inp ta" [(ngModel)]="edit.descripcion" name="e_desc" rows="2" [disabled]="saving"></textarea>
+    </div>
+    <div class="field field-check">
+      <label>
+        <input type="checkbox" [(ngModel)]="edit.activa" name="e_act" [disabled]="saving" />
+        Activa
+      </label>
+    </div>
+    <div class="field">
+      <label>Plan (<code>planes_comparativos</code>)</label>
+      <select class="inp" [(ngModel)]="edit.plan_id" name="e_plan_id" [disabled]="saving">
+        <option [ngValue]="null">Sin plan</option>
+        <option *ngFor="let pl of planes" [ngValue]="pl.id">{{ pl.plan }}</option>
+      </select>
+    </div>
+
+    <div class="plat-users-section" role="region" aria-label="Usuarios de la clínica">
+      <h3 class="plat-users-title">Usuarios de esta clínica</h3>
+      <p class="field-hint">
+        Activar o desactivar acceso, restablecer contraseña o dar de alta otro
+        <code>administrador_clinica</code>.
+      </p>
+
+      <div class="plat-users-loading" *ngIf="usuariosLoading">Cargando usuarios…</div>
+
+      <div class="plat-users-table-wrap" *ngIf="!usuariosLoading && usuariosClinica.length > 0">
+        <table class="plat-users-table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Email</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of usuariosClinica">
+              <td><code class="alias">{{ u.username }}</code></td>
+              <td>{{ u.email }}</td>
+              <td><code>{{ u.rol }}</code></td>
+              <td>
+                <span class="badge" [class.badge-on]="u.activo" [class.badge-off]="!u.activo">
+                  {{ u.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="plat-users-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-ghost"
+                  (click)="toggleUsuarioActivo(u)"
+                  [disabled]="saving">
+                  {{ u.activo ? 'Desactivar' : 'Activar' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-edit"
+                  (click)="abrirPanelPassword(u)"
+                  [disabled]="saving">
+                  Contraseña
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p *ngIf="!usuariosLoading && usuariosClinica.length === 0" class="plat-users-empty">
+        No hay usuarios ligados a esta clínica.
+      </p>
+
+      <div *ngIf="passwordUserId !== null" class="plat-password-panel">
+        <strong>Nueva contraseña · {{ passwordUsername }}</strong>
+        <div class="plat-password-row">
+          <input
+            class="inp"
+            type="password"
+            [(ngModel)]="passwordNueva"
+            name="e_pw_new"
+            autocomplete="new-password"
+            placeholder="Mínimo 6 caracteres"
+            [disabled]="saving"
+          />
+          <button type="button" class="btn btn-sm btn-primary" (click)="guardarNuevaPassword()" [disabled]="saving">
+            Guardar
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" (click)="cerrarPanelPassword()" [disabled]="saving">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <div class="plat-add-admin">
+        <h4 class="plat-add-admin-title">Nuevo administrador de clínica</h4>
+        <div class="field">
+          <label>Usuario (login) <span class="req">*</span></label>
+          <input
+            class="inp"
+            [(ngModel)]="nuevoUsuario.username"
+            name="e_nu_user"
+            autocomplete="off"
+            [disabled]="saving || addingUsuario"
+          />
+        </div>
+        <div class="field">
+          <label>Email <span class="req">*</span></label>
+          <input
+            class="inp"
+            type="email"
+            [(ngModel)]="nuevoUsuario.email"
+            name="e_nu_email"
+            autocomplete="off"
+            [disabled]="saving || addingUsuario"
+          />
+        </div>
+        <div class="field">
+          <label>Contraseña inicial <span class="req">*</span></label>
+          <input
+            class="inp"
+            type="password"
+            [(ngModel)]="nuevoUsuario.password"
+            name="e_nu_pass"
+            autocomplete="new-password"
+            [disabled]="saving || addingUsuario"
+          />
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="agregarAdminClinica()"
+          [disabled]="saving || addingUsuario">
+          {{ addingUsuario ? 'Creando…' : 'Crear administrador' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-ghost" (click)="cerrarModal()" [disabled]="saving">Cancelar</button>
+    <button type="button" class="btn btn-primary" (click)="guardarEditar()" [disabled]="saving">
+      {{ saving ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</div>

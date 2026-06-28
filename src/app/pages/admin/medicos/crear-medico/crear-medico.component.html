@@ -1,0 +1,253 @@
+<div class="medico-form-page">
+  <div class="page-header">
+    <h1>Crear Nuevo Médico</h1>
+    <button type="button" class="btn btn-secondary" (click)="volver()" [disabled]="saving">
+      ← Volver a Médicos
+    </button>
+  </div>
+
+  <form class="medico-form" (ngSubmit)="onSubmit()" #medicoForm="ngForm">
+    <div class="form-section">
+      <h3>Información Personal</h3>
+      <div class="form-grid">
+        <div class="form-group form-group-full" *ngIf="mostrarSelectorClinica">
+          <label class="form-label">Clínica *</label>
+          <select
+            class="form-input"
+            [(ngModel)]="medicoData.clinica_id"
+            name="clinica_id"
+            required
+            [disabled]="saving">
+            <option [ngValue]="0">Seleccione una clínica</option>
+            <option *ngFor="let c of clinicasCatalogo" [ngValue]="c.id">
+              {{ c.alias || c.nombre_clinica }}
+            </option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nombres *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="medicoData.nombres"
+            name="nombres"
+            required
+            [disabled]="saving"
+            placeholder="Ingrese los nombres">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Apellidos *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="medicoData.apellidos"
+            name="apellidos"
+            required
+            [disabled]="saving"
+            placeholder="Ingrese los apellidos">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sexo</label>
+          <select 
+            class="form-input" 
+            [(ngModel)]="medicoData.sexo"
+            name="sexo"
+            [disabled]="saving">
+            <option [ngValue]="null">Seleccionar</option>
+            <option value="Masculino">Masculino (Dr.)</option>
+            <option value="Femenino">Femenino (Dra.)</option>
+          </select>
+        </div>
+        <div class="form-group" [class.has-hint]="cedulaExists && cedulaChecked">
+          <label class="form-label">Cédula</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [class.input-hint]="cedulaExists && cedulaChecked"
+            [(ngModel)]="medicoData.cedula"
+            name="cedula"
+            pattern="^[VEJPG][0-9]{7,8}$"
+            [disabled]="saving"
+            placeholder="Ej: V12345678, E1234567"
+            (blur)="validateCedula()">
+          <div class="form-hint" *ngIf="cedulaExists && cedulaChecked">
+            Esta cédula ya está registrada. Compruebe que no sea un error; si es otra persona, use otra cédula.
+          </div>
+        </div>
+        <div
+          class="form-group"
+          [class.has-hint]="emailChecked && emailExists && !emailOcupadoPorUsuarioNoMedico"
+          [class.has-duplicate-error]="emailChecked && emailOcupadoPorUsuarioNoMedico">
+          <label class="form-label">Email *</label>
+          <input 
+            type="email" 
+            class="form-input" 
+            [class.input-hint]="emailChecked && emailExists && !emailOcupadoPorUsuarioNoMedico"
+            [class.duplicate-error]="emailChecked && emailOcupadoPorUsuarioNoMedico"
+            [(ngModel)]="medicoData.email"
+            name="email"
+            required
+            [disabled]="saving"
+            placeholder="ejemplo@correo.com"
+            (blur)="validateEmail()">
+          <div class="form-hint form-hint-danger" *ngIf="emailOcupadoPorUsuarioNoMedico && emailChecked">
+            Este correo ya tiene una cuenta de usuario (por ejemplo superadministrador u otro rol sin ficha de médico). El login no puede repetirse: use otro email para este médico.
+          </div>
+          <div class="form-hint" *ngIf="emailExists && emailChecked && !emailOcupadoPorUsuarioNoMedico">
+            Este correo ya está en uso por un médico. Si es otra persona, use otro email. Al guardar, el servidor validará el caso (no siempre se puede reutilizar el mismo correo).
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono *</label>
+          <input 
+            type="tel" 
+            class="form-input" 
+            [(ngModel)]="medicoData.telefono"
+            name="telefono"
+            required
+            [disabled]="saving"
+            placeholder="Ingrese el teléfono">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MPPS</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="medicoData.mpps"
+            name="mpps"
+            [disabled]="saving"
+            placeholder="Número MPPS">
+        </div>
+        <div class="form-group">
+          <label class="form-label">CM</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="medicoData.cm"
+            name="cm"
+            [disabled]="saving"
+            placeholder="Número CM (Colegio de Médicos)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Especialidad *</label>
+          <select 
+            class="form-input" 
+            [(ngModel)]="medicoData.especialidad_id"
+            name="especialidad"
+            required
+            [disabled]="saving">
+            <option value="0">Seleccione una especialidad</option>
+            <option 
+              *ngFor="let especialidad of especialidades" 
+              [value]="especialidad.id">
+              {{ especialidad.nombre_especialidad }}
+            </option>
+          </select>
+        </div>
+        <div class="form-group form-group-full">
+          <label class="form-label">Titulación / especialidades</label>
+          <textarea
+            class="form-input"
+            [(ngModel)]="medicoData.titulacion"
+            name="titulacion"
+            rows="2"
+            [disabled]="saving"
+            placeholder="Ej: MÉDICO CIRUJANO - UCV RADIONCÓLOGO & MÉDICO NUCLEAR"></textarea>
+          <small class="form-text text-muted">Opcional. Para récipe e informes.</small>
+        </div>
+        <div class="form-group form-group-full">
+          <label class="form-label">Contacto redes</label>
+          <input
+            type="text"
+            class="form-input"
+            [(ngModel)]="medicoData.contacto_redes"
+            name="contacto_redes"
+            [disabled]="saving"
+            placeholder="Ej: @usuario | WhatsApp +58 414-101.26.40">
+          <small class="form-text text-muted">Opcional. WhatsApp, Instagram, etc. para récipe e informes.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Firma Digital (Opcional)</h3>
+      <div class="form-group">
+        <label class="form-label">Subir Firma Digital</label>
+        <input
+          type="file"
+          class="form-input"
+          accept="image/*"
+          (change)="onFirmaSelected($event)"
+          [disabled]="saving || uploadingFirma || uploadingSello">
+        <small class="form-text text-muted">
+          Formatos permitidos: PNG, JPG, JPEG, GIF, WEBP (máx. 2MB)
+        </small>
+      </div>
+
+      <!-- Preview de firma -->
+      <div *ngIf="firmaPreview" class="form-group">
+        <label class="form-label">Vista Previa:</label>
+        <div class="firma-preview-container">
+          <img [src]="firmaPreview" alt="Vista previa" class="firma-preview">
+          <div class="firma-actions">
+            <button 
+              type="button" 
+              class="btn btn-outline-danger btn-sm"
+              (click)="removeFirma()"
+              [disabled]="saving || uploadingFirma || uploadingSello">
+              <i class="fas fa-times me-1"></i>
+              Quitar Firma
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Sello húmedo (opcional)</h3>
+      <p class="form-section-hint">Misma ubicación que la firma en el servidor. Útil para récipes e informes.</p>
+      <div class="form-group">
+        <label class="form-label">Subir sello húmedo</label>
+        <input
+          type="file"
+          class="form-input"
+          accept="image/*"
+          (change)="onSelloSelected($event)"
+          [disabled]="saving || uploadingFirma || uploadingSello" />
+        <small class="form-text text-muted">PNG, JPG, JPEG, GIF, WEBP (máx. 2MB)</small>
+      </div>
+      <div *ngIf="selloPreview" class="form-group">
+        <label class="form-label">Vista previa:</label>
+        <div class="firma-preview-container">
+          <img [src]="selloPreview" alt="Vista previa sello" class="firma-preview" />
+          <div class="firma-actions">
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm"
+              (click)="removeSello()"
+              [disabled]="saving || uploadingFirma || uploadingSello">
+              Quitar sello
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="volver()"
+        [disabled]="saving || uploadingFirma || uploadingSello">
+        Cancelar
+      </button>
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="saving || uploadingFirma || uploadingSello || !medicoForm.form.valid">
+        <span *ngIf="saving" class="spinner"></span>
+        {{ saving ? 'Creando...' : 'Crear Médico' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,74 @@
+<div class="plat-page">
+  <div class="plat-header plat-form-header">
+    <div>
+      <p class="plat-breadcrumb">
+        <a routerLink="/plataforma/clinicas">Plataforma</a>
+        <span class="sep">/</span>
+        <a [routerLink]="listRoute">Parámetros por clínica</a>
+        <span class="sep">/</span>
+        <span>{{ mode === 'create' ? 'Nuevo' : 'Editar' }}</span>
+      </p>
+      <h1 class="plat-title">{{ mode === 'create' ? 'Nuevo registro' : 'Editar parámetros' }}</h1>
+      <p class="plat-sub" *ngIf="mode === 'create'">
+        Alta en <code>parametros_clinicas</code>: límites y vigencia del plan por <code>clinica_alias</code>.
+      </p>
+    </div>
+    <div class="plat-header-actions">
+      <button type="button" class="btn btn-ghost" (click)="volver()" [disabled]="saving">← Volver</button>
+    </div>
+  </div>
+
+  <div class="plat-loading" *ngIf="loading">Cargando…</div>
+
+  <div class="plat-form-card" *ngIf="!loading">
+    <div class="field">
+      <label>Nombre clínica (contrato) <span class="req">*</span></label>
+      <input class="inp" [(ngModel)]="form.nombre_clinica_medico" name="ncm" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Alias clínica <span class="req">*</span> <small>(único; mismo que <code>clinicas.alias</code>)</small></label>
+      <input class="inp" [(ngModel)]="form.clinica_alias" name="alias" autocomplete="off" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Plan (texto) <span class="req">*</span></label>
+      <input class="inp" [(ngModel)]="form.plan" name="plan" [disabled]="saving" />
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label>Máx. médicos</label>
+        <input class="inp" type="number" min="0" [(ngModel)]="form.maximo_medicos" name="mm" [disabled]="saving" />
+      </div>
+      <div class="field">
+        <label>Máx. pacientes</label>
+        <input class="inp" type="number" min="0" [(ngModel)]="form.maximo_pacientes" name="mp" [disabled]="saving" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Monto pagado</label>
+      <input class="inp" [(ngModel)]="montoStr" name="monto" placeholder="Opcional" [disabled]="saving" />
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label>Inicio vigencia</label>
+        <input class="inp" type="date" [(ngModel)]="form.fecha_inicio" name="fi" [disabled]="saving" />
+      </div>
+      <div class="field">
+        <label>Fin vigencia</label>
+        <input class="inp" type="date" [(ngModel)]="fechaFinStr" name="ff" [disabled]="saving" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Estatus</label>
+      <select class="inp" [(ngModel)]="form.estatus" name="est" [disabled]="saving">
+        <option *ngFor="let e of estatusOptions" [value]="e">{{ e }}</option>
+      </select>
+    </div>
+
+    <div class="plat-form-actions">
+      <button type="button" class="btn btn-ghost" (click)="volver()" [disabled]="saving">Volver</button>
+      <button type="button" class="btn btn-primary" (click)="guardar()" [disabled]="saving">
+        {{ saving ? 'Guardando…' : mode === 'create' ? 'Crear' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,157 @@
+<div class="plat-page">
+  <div class="plat-header">
+    <div>
+      <p class="plat-breadcrumb">
+        <a routerLink="/plataforma/clinicas">Plataforma</a>
+        <span class="sep">/</span>
+        <span>Planes</span>
+      </p>
+      <h1 class="plat-title">Catálogo de planes</h1>
+      <p class="plat-sub">
+        Tabla <code>planes_comparativos</code>: textos y límites mostrados en la app y al asignar plan a cada clínica.
+      </p>
+    </div>
+    <div class="plat-header-actions">
+      <button type="button" class="btn btn-primary" (click)="abrirCrear()">Nuevo plan</button>
+    </div>
+  </div>
+
+  <div class="plat-loading" *ngIf="loading">Cargando…</div>
+
+  <div class="plat-table-wrap" *ngIf="!loading">
+    <table class="plat-table">
+      <thead>
+        <tr>
+          <th>Orden</th>
+          <th>Plan</th>
+          <th>Costo base</th>
+          <th>Médicos</th>
+          <th>Pacientes</th>
+          <th>Almacenamiento</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of rows">
+          <td class="cell-num">{{ p.orden }}</td>
+          <td>
+            <div class="cell-title">{{ p.plan }}</div>
+          </td>
+          <td class="cell-muted">{{ p.costo_base || '—' }}</td>
+          <td class="cell-muted">{{ p.medicos_incluidos || '—' }}</td>
+          <td class="cell-muted">{{ p.pacientes_incluidos || '—' }}</td>
+          <td class="cell-muted cell-narrow">{{ p.almacenamiento || '—' }}</td>
+          <td class="cell-actions">
+            <button type="button" class="btn btn-sm btn-edit" (click)="abrirEditar(p)">Editar</button>
+            <button type="button" class="btn btn-sm btn-ghost" (click)="eliminar(p)">Eliminar</button>
+          </td>
+        </tr>
+        <tr *ngIf="rows.length === 0">
+          <td colspan="7" class="plat-empty">No hay planes en el catálogo.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalMode === 'crear'" (click)="cerrarModal()"></div>
+<div
+  class="modal-panel modal-wide"
+  *ngIf="modalMode === 'crear'"
+  role="dialog"
+  aria-modal="true"
+  (click)="$event.stopPropagation()">
+  <div class="modal-head">
+    <h2>Nuevo plan</h2>
+    <button type="button" class="modal-x" (click)="cerrarModal()" [disabled]="saving">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label>Nombre del plan <span class="req">*</span></label>
+      <input class="inp" [(ngModel)]="crear.plan" name="pc_nom" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Costo base</label>
+      <input class="inp" [(ngModel)]="crear.costo_base" name="pc_costo" [disabled]="saving" />
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label>Médicos incluidos (texto)</label>
+        <input class="inp" [(ngModel)]="crear.medicos_incluidos" name="pc_med" [disabled]="saving" />
+      </div>
+      <div class="field">
+        <label>Pacientes incluidos (texto)</label>
+        <input class="inp" [(ngModel)]="crear.pacientes_incluidos" name="pc_pac" [disabled]="saving" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Almacenamiento (texto)</label>
+      <input class="inp" [(ngModel)]="crear.almacenamiento" name="pc_alm" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Orden (opcional)</label>
+      <input
+        class="inp"
+        type="number"
+        min="0"
+        [(ngModel)]="ordenCrearStr"
+        name="pc_ord"
+        placeholder="Automático si vacío"
+        [disabled]="saving"
+      />
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-ghost" (click)="cerrarModal()" [disabled]="saving">Cancelar</button>
+    <button type="button" class="btn btn-primary" (click)="guardarCrear()" [disabled]="saving">
+      {{ saving ? 'Guardando…' : 'Crear' }}
+    </button>
+  </div>
+</div>
+
+<div class="modal-backdrop" *ngIf="modalMode === 'editar'" (click)="cerrarModal()"></div>
+<div
+  class="modal-panel modal-wide"
+  *ngIf="modalMode === 'editar'"
+  role="dialog"
+  aria-modal="true"
+  (click)="$event.stopPropagation()">
+  <div class="modal-head">
+    <h2>Editar plan</h2>
+    <button type="button" class="modal-x" (click)="cerrarModal()" [disabled]="saving">×</button>
+  </div>
+  <div class="modal-body">
+    <div class="field">
+      <label>Nombre del plan</label>
+      <input class="inp" [(ngModel)]="edit.plan" name="pe_nom" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Costo base</label>
+      <input class="inp" [(ngModel)]="edit.costo_base" name="pe_costo" [disabled]="saving" />
+    </div>
+    <div class="field-row two">
+      <div class="field">
+        <label>Médicos incluidos</label>
+        <input class="inp" [(ngModel)]="edit.medicos_incluidos" name="pe_med" [disabled]="saving" />
+      </div>
+      <div class="field">
+        <label>Pacientes incluidos</label>
+        <input class="inp" [(ngModel)]="edit.pacientes_incluidos" name="pe_pac" [disabled]="saving" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Almacenamiento</label>
+      <input class="inp" [(ngModel)]="edit.almacenamiento" name="pe_alm" [disabled]="saving" />
+    </div>
+    <div class="field">
+      <label>Orden</label>
+      <input class="inp" type="number" min="0" [(ngModel)]="edit.orden" name="pe_ord" [disabled]="saving" />
+    </div>
+  </div>
+  <div class="modal-foot">
+    <button type="button" class="btn btn-ghost" (click)="cerrarModal()" [disabled]="saving">Cancelar</button>
+    <button type="button" class="btn btn-primary" (click)="guardarEditar()" [disabled]="saving">
+      {{ saving ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</div>

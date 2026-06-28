@@ -1,0 +1,82 @@
+<div class="plat-page">
+  <div class="plat-header">
+    <div>
+      <p class="plat-breadcrumb">
+        <a routerLink="/plataforma/clinicas">Plataforma</a>
+        <span class="sep">/</span>
+        <span>Parámetros por clínica</span>
+      </p>
+      <h1 class="plat-title">Planes contractuales · límites</h1>
+      <p class="plat-sub">
+        Tabla <code>parametros_clinicas</code>: tope de médicos y pacientes por <code>clinica_alias</code>, vigencia y estado.
+      </p>
+    </div>
+    <div class="plat-header-actions">
+      <a routerLink="/plataforma/parametros-clinicas/nuevo" class="btn btn-primary">Nuevo registro</a>
+    </div>
+  </div>
+
+  <div class="plat-loading" *ngIf="loading">Cargando…</div>
+
+  <div class="plat-table-wrap" *ngIf="!loading">
+    <table class="plat-table">
+      <thead>
+        <tr>
+          <th>Alias</th>
+          <th>Nombre (contrato)</th>
+          <th>Plan</th>
+          <th>Máx. médicos</th>
+          <th>Máx. pacientes</th>
+          <th>Vigencia</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rows">
+          <td><code class="alias">{{ r.clinica_alias }}</code></td>
+          <td>
+            <div class="cell-title">{{ r.nombre_clinica_medico }}</div>
+          </td>
+          <td class="cell-muted">{{ r.plan }}</td>
+          <td class="cell-num">{{ r.maximo_medicos }}</td>
+          <td class="cell-num">{{ r.maximo_pacientes }}</td>
+          <td class="cell-muted cell-vigencia">
+            {{ formatFecha(r.fecha_inicio) }} → {{ formatFecha(r.fecha_fin) }}
+          </td>
+          <td>
+            <span class="badge" [class.badge-on]="r.estatus === 'activo'" [class.badge-off]="r.estatus !== 'activo'">
+              {{ r.estatus }}
+            </span>
+          </td>
+          <td class="cell-actions cell-actions--icons">
+            <a
+              [routerLink]="['/plataforma/parametros-clinicas', r.id, 'editar']"
+              class="btn btn-sm btn-edit plat-action-with-icon plat-action-with-icon--link"
+              title="Editar">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="plat-action-with-icon__svg" focusable="false">
+                <path
+                  fill="currentColor"
+                  d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+              </svg>
+              <span class="plat-action-with-icon__label">Editar</span>
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-ghost plat-action-with-icon plat-action-with-icon--delete"
+              title="Eliminar"
+              (click)="eliminar(r)">
+              <svg viewBox="0 0 24 24" aria-hidden="true" class="plat-action-with-icon__svg" focusable="false">
+                <path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+              </svg>
+              <span class="plat-action-with-icon__label">Eliminar</span>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="rows.length === 0">
+          <td colspan="8" class="plat-empty">No hay filas en <code>parametros_clinicas</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

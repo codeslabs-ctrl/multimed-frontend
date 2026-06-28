@@ -1,0 +1,70 @@
+<div class="clinica-atencion-page">
+  <div class="page-header">
+    <div class="page-header-main">
+      <h1>
+        <i class="fas fa-building"></i>
+        Clínicas de atención
+      </h1>
+      <p class="page-description">Sedes o puntos de atención para consultas e informes (nombre, dirección, logo, médico).</p>
+    </div>
+    <a routerLink="/admin/clinica-atencion/nueva" class="btn btn-new">
+      ➕ Nueva clínica de atención
+    </a>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <p>Cargando...</p>
+  </div>
+
+  <div *ngIf="!loading" class="table-container">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Médico</th>
+          <th>Dirección</th>
+          <th>Coordenadas</th>
+          <th>Logo (ruta)</th>
+          <th>Activo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of list">
+          <td>{{ c.id }}</td>
+          <td>{{ c.nombre_clinica }}</td>
+          <td>{{ c.medico_nombre?.trim() || '—' }}</td>
+          <td>{{ c.direccion_clinica || '—' }}</td>
+          <td>{{ c.latitud != null && c.longitud != null ? (c.latitud + ', ' + c.longitud) : '—' }}</td>
+          <td>{{ c.logo_path || '—' }}</td>
+          <td>{{ c.activo ? 'Sí' : 'No' }}</td>
+          <td>
+            <a class="btn btn-sm btn-edit" [routerLink]="['/admin/clinica-atencion/editar', c.id]">Editar</a>
+            <button type="button" class="btn btn-sm btn-delete" (click)="requestDelete(c)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div *ngIf="list.length === 0" class="no-data">
+      <p>No hay clínicas de atención. Cree una para usarla en consultas e informes.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmar eliminar -->
+<div class="modal-overlay" *ngIf="confirmDelete" (click)="cancelDelete()">
+  <div class="modal modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Eliminar clínica de atención</h2>
+      <button type="button" class="modal-close" (click)="cancelDelete()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p>¿Está seguro de eliminar <strong>{{ confirmDeleteNombre }}</strong>?</p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="cancelDelete()">Cancelar</button>
+      <button type="button" class="btn btn-danger" (click)="confirmDeleteOk()">Eliminar</button>
+    </div>
+  </div>
+</div>

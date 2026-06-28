@@ -1,0 +1,437 @@
+/* Host = <app-navbar>: debe ocupar todo el ancho del layout (no inline) */
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.navbar {
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding-top: 0.1rem;
+  padding-bottom: 0.1rem;
+  padding-left: 0.75rem;
+  padding-right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-height: 70px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* flex 1 + width:0: la columna usa todo el espacio entre logo y usuario */
+.navbar-shortcuts {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.2s ease;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+}
+
+.brand-link:hover {
+  background: #f8fafc;
+  transform: scale(1.05);
+}
+
+.brand-logo {
+  height: 70px;
+  width: auto;
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+.brand-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-left: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+.brand-text-demo {
+  color: #374151;
+}
+
+.brand-text-med {
+  color: #7A9CC6;
+}
+
+.navbar-user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: relative;
+  flex-shrink: 0;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.125rem;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 0.875rem;
+}
+
+.user-role {
+  font-size: 0.75rem;
+  color: #6b7280;
+  text-transform: capitalize;
+}
+
+.navbar-chat-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(135deg, #7A9CC6 0%, #5A7A9A 100%);
+  color: white;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.navbar-chat-btn:hover {
+  filter: brightness(1.1);
+  transform: scale(1.02);
+  color: white;
+}
+
+.navbar-chat-btn .chat-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.navbar-chat-btn .chat-label {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .navbar-chat-btn .chat-label {
+    display: none;
+  }
+  .navbar-chat-btn {
+    padding: 0.5rem;
+  }
+}
+
+.settings-menu {
+  position: relative;
+}
+
+.settings-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid #e2e8f0;
+}
+
+.settings-trigger:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.settings-trigger.active {
+  background: linear-gradient(135deg, #7A9CC6 0%, #5A7A9A 100%);
+  color: white;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(122, 156, 198, 0.35);
+}
+
+.settings-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Dropdown: aspecto moderno con sombra suave y bordes redondeados */
+.settings-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.04),
+    0 4px 6px -2px rgba(0, 0, 0, 0.05),
+    0 12px 24px -8px rgba(0, 0, 0, 0.12);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  min-width: 300px;
+  max-width: 90vw;
+  z-index: 50;
+  overflow: hidden;
+  animation: menuFadeIn 0.2s ease;
+  padding: 0.5rem 0 0.75rem;
+}
+
+@keyframes menuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-section {
+  padding: 0.5rem 0;
+}
+
+.settings-section-title {
+  padding: 0.5rem 1rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.65rem 1rem;
+  margin: 0 0.35rem;
+  text-decoration: none;
+  color: #334155;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+  border: none;
+  background: none;
+  width: calc(100% - 0.7rem);
+  text-align: left;
+  cursor: pointer;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+.settings-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.settings-item:first-of-type {
+  margin-top: 0.15rem;
+}
+
+.settings-item-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: #64748b;
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.settings-item:hover .settings-item-icon {
+  color: #7A9CC6;
+}
+
+.settings-item.danger {
+  color: #b91c1c;
+}
+
+.settings-item.danger:hover {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.settings-item.danger .settings-item-icon {
+  color: #dc2626;
+}
+
+.settings-item.danger:hover .settings-item-icon {
+  color: #b91c1c;
+}
+
+/* Divisor más discreto */
+.settings-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e2e8f0 8%, #e2e8f0 92%, transparent);
+  margin: 0.35rem 0.75rem;
+}
+
+/* Grupos expandibles: estilo actualizado */
+.menu-group {
+  border-bottom: none;
+}
+
+.menu-group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  margin: 0 0.35rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  user-select: none;
+  border-radius: 10px;
+}
+
+.menu-group-header:hover {
+  background: #f8fafc;
+}
+
+.menu-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.menu-group-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.menu-group-arrow {
+  width: 1rem;
+  height: 1rem;
+  color: #94a3b8;
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.menu-group-arrow.expanded {
+  transform: rotate(180deg);
+  color: #7A9CC6;
+}
+
+.menu-group-items {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-group-items.expanded {
+  max-height: 1000px;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.menu-group-items .settings-item {
+  padding-left: 2.75rem;
+  margin-left: 0.35rem;
+  width: calc(100% - 0.7rem);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 0 0 1rem;
+    height: 60px;
+  }
+  
+  .navbar-menu {
+    gap: 1rem;
+  }
+  
+  .nav-link {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+  
+  .nav-icon {
+    width: 1rem;
+    height: 1rem;
+  }
+  
+  .user-info {
+    display: none;
+  }
+  
+  .settings-dropdown {
+    min-width: 280px;
+    max-width: calc(100vw - 2rem);
+    right: 0;
+  }
+}
+
+/* Indicador de carga del menú */
+.menu-loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.menu-loading-indicator .spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid #e2e8f0;
+  border-top-color: #7A9CC6;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Mensaje de error del menú */
+.menu-error-message {
+  padding: 1rem 1.25rem;
+  background: #fef2f2;
+  border-left: 3px solid #dc2626;
+  color: #991b1b;
+  font-size: 0.875rem;
+  margin: 0.5rem 0.75rem;
+  border-radius: 8px;
+}
+
+.menu-error-message span {
+  display: block;
+}
+
+.settings-hint {
+  margin: 0.35rem 1.25rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #64748b;
+}

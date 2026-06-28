@@ -1,0 +1,60 @@
+.cell-actions--icons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  white-space: normal;
+  vertical-align: middle;
+}
+
+/* Columna de acciones: espacio para icono + texto */
+.plat-table th:last-child,
+.plat-table td:last-child {
+  min-width: 11rem;
+  width: 1%;
+}
+
+.plat-action-with-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  line-height: 1.2;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.plat-action-with-icon--link {
+  color: #3730a3;
+}
+
+.plat-action-with-icon--link:hover {
+  color: #312e81;
+}
+
+.plat-action-with-icon--delete {
+  color: #475569;
+}
+
+.plat-action-with-icon--delete:hover:not(:disabled) {
+  color: #b91c1c;
+  background: #fef2f2;
+}
+
+.plat-action-with-icon__svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  display: block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.plat-action-with-icon__label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cell-vigencia {
+  white-space: nowrap;
+}

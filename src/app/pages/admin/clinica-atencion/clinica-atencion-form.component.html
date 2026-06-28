@@ -1,0 +1,168 @@
+<div class="clinica-atencion-form-page">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Editar clínica de atención' : 'Nueva clínica de atención' }}</h1>
+    <button type="button" class="btn btn-back" (click)="volver()" [disabled]="saving">
+      ← Volver
+    </button>
+  </div>
+
+  <div *ngIf="loadingRecord" class="loading">
+    <p>Cargando...</p>
+  </div>
+
+  <form *ngIf="!loadingRecord" class="clinica-form" (ngSubmit)="save()">
+    <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
+
+    <div class="form-group">
+      <label class="form-label">Médico *</label>
+      <select
+        class="form-input"
+        name="medico_id"
+        [(ngModel)]="item.medico_id"
+        required
+        [disabled]="saving || loadingMedicos">
+        <option [ngValue]="null">Seleccione un médico</option>
+        <option *ngFor="let m of medicos" [ngValue]="m.id">
+          {{ m.nombres }} {{ m.apellidos }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nombre clínica *</label>
+      <input
+        type="text"
+        class="form-input"
+        name="nombre_clinica"
+        [(ngModel)]="item.nombre_clinica"
+        required
+        [disabled]="saving"
+        placeholder="Ej. Consultorio principal" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Dirección</label>
+      <textarea
+        class="form-input"
+        rows="3"
+        name="direccion_clinica"
+        [(ngModel)]="item.direccion_clinica"
+        [disabled]="saving"
+        placeholder="Dirección de la sede"></textarea>
+    </div>
+
+    <div class="form-row-coords">
+      <div class="form-group">
+        <label class="form-label">Latitud (opcional)</label>
+        <input
+          type="text"
+          class="form-input"
+          name="latitud"
+          [(ngModel)]="item.latitud"
+          [disabled]="saving"
+          placeholder="Ej. 10.4806"
+          inputmode="decimal" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Longitud (opcional)</label>
+        <input
+          type="text"
+          class="form-input"
+          name="longitud"
+          [(ngModel)]="item.longitud"
+          [disabled]="saving"
+          placeholder="Ej. -66.9036"
+          inputmode="decimal" />
+      </div>
+    </div>
+    <p class="form-hint">Si indica ambas, los correos de consulta pueden incluir enlace a mapas.</p>
+
+    <div class="form-section-logos">
+      <div class="form-group">
+        <label class="form-label">Logo informes médicos (PDF) — <code>logo_path</code></label>
+        <div class="logo-path-row">
+          <label
+            class="btn btn-upload"
+            [class.disabled]="fileFieldDisabled()"
+            role="button">
+            <input
+              type="file"
+              title="Elegir imagen para informes; se sube al pulsar Guardar o Crear"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+              [disabled]="fileFieldDisabled()"
+              (change)="onFileInformesPicked($event)" />
+            Elegir archivo
+          </label>
+          <span *ngIf="pendingLogoInformes" class="pending-name">
+            Se guardará: {{ pendingLogoInformes.name }}
+            <button type="button" class="link-like" (click)="clearPendingInformes()">Quitar</button>
+          </span>
+          <span class="file-help">Se sube al pulsar <strong>Guardar</strong>. PNG, JPG, etc. (máx. 5 MB en servidor)</span>
+        </div>
+        <div *ngIf="hasInformesPreview()" class="logo-preview-wrap">
+          <img
+            [src]="informesPreviewSrc()"
+            alt="Vista previa logo informes"
+            class="logo-preview" />
+        </div>
+        <input
+          type="text"
+          class="form-input"
+          name="logo_path"
+          [(ngModel)]="item.logo_path"
+          [disabled]="saving"
+          [attr.placeholder]="'Ej. ' + suggestedDirClinica + '/logo_informes.png'" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Logo récipes — <code>logo_path_recipe</code></label>
+        <div class="logo-path-row">
+          <label
+            class="btn btn-upload"
+            [class.disabled]="fileFieldDisabled()"
+            role="button">
+            <input
+              type="file"
+              title="Elegir imagen de récipes; se sube al pulsar Guardar o Crear"
+              accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml"
+              [disabled]="fileFieldDisabled()"
+              (change)="onFileRecetaPicked($event)" />
+            Elegir archivo
+          </label>
+          <span *ngIf="pendingLogoReceta" class="pending-name">
+            Se guardará: {{ pendingLogoReceta.name }}
+            <button type="button" class="link-like" (click)="clearPendingReceta()">Quitar</button>
+          </span>
+          <span class="file-help">Se sube al pulsar <strong>Guardar</strong>. PNG, JPG, etc. (máx. 5 MB en servidor)</span>
+        </div>
+        <div *ngIf="hasRecetaPreview()" class="logo-preview-wrap">
+          <img
+            [src]="recetaPreviewSrc()"
+            alt="Vista previa logo récipes"
+            class="logo-preview" />
+        </div>
+        <input
+          type="text"
+          class="form-input"
+          name="logo_path_recipe"
+          [(ngModel)]="item.logo_path_recipe"
+          [disabled]="saving"
+          [attr.placeholder]="'Ej. ' + suggestedDirClinica + '/logo_recipe.png'" />
+      </div>
+    </div>
+
+    <div class="form-group" *ngIf="isEdit">
+      <label class="form-check">
+        <input type="checkbox" name="activo" [(ngModel)]="item.activo" [disabled]="saving" />
+        Activo
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="volver()" [disabled]="saving">Cancelar</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving">
+        {{ saving ? 'Guardando...' : (isEdit ? 'Guardar' : 'Crear') }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,228 @@
+<div class="cedula-conflict-backdrop" *ngIf="cedulaConflictModalOpen">
+  <div class="cedula-conflict-dialog" role="dialog" aria-modal="true" aria-labelledby="cedula-conflict-title">
+    <h3 id="cedula-conflict-title">Paciente ya registrado</h3>
+    <p class="cedula-conflict-intro">
+      Ya existe un paciente con la cédula indicada. Revise los datos registrados y confirme si desea
+      <strong>vincularlo a su historial</strong> como médico.
+    </p>
+    <div class="cedula-conflict-data" *ngIf="existingPatientConflict as ex">
+      <p><span class="lbl">Nombre:</span> {{ ex.nombres }} {{ ex.apellidos }}</p>
+      <p><span class="lbl">Cédula:</span> {{ ex.cedula || '—' }}</p>
+      <p><span class="lbl">Edad:</span> {{ ex.edad != null ? ex.edad : '—' }}</p>
+      <p><span class="lbl">Sexo:</span> {{ ex.sexo || '—' }}</p>
+      <p><span class="lbl">Email:</span> {{ ex.email || '—' }}</p>
+      <p><span class="lbl">Teléfono:</span> {{ ex.telefono || '—' }}</p>
+    </div>
+    <div class="cedula-conflict-actions">
+      <button type="button" class="btn btn-secondary" (click)="closeCedulaConflictModal()" [disabled]="loading">
+        Cancelar
+      </button>
+      <button type="button" class="btn btn-primary" (click)="confirmVincularPaciente()" [disabled]="loading || !existingPatientConflict?.id">
+        <span *ngIf="loading" class="spinner"></span>
+        Vincular a mi historial
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="patient-form-page">
+  <div class="page-header">
+    <h1>{{ isEdit ? 'Editar Paciente' : 'Nuevo Paciente' }}</h1>
+    <div class="mode-indicator" [class.edit-mode]="isEdit" [class.create-mode]="!isEdit">
+      {{ isEdit ? '✏️ Modo Edición' : '➕ Modo Creación' }}
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="onCancel()">
+      ← Volver a Pacientes
+    </button>
+  </div>
+
+  <form class="patient-form" (ngSubmit)="onSubmit(patientForm)" #patientForm="ngForm">
+    
+    <div class="form-section">
+      <h3>Información Personal</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Nombres *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="patient.nombres"
+            name="nombres"
+            required
+            placeholder="Ingrese los nombres"
+            #nombres="ngModel">
+          <div class="error-message" *ngIf="nombres.invalid && nombres.touched">
+            <span *ngIf="nombres.errors?.['required']">Los nombres son requeridos</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Apellidos *</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="patient.apellidos"
+            name="apellidos"
+            required
+            placeholder="Ingrese los apellidos"
+            #apellidos="ngModel">
+          <div class="error-message" *ngIf="apellidos.invalid && apellidos.touched">
+            <span *ngIf="apellidos.errors?.['required']">Los apellidos son requeridos</span>
+          </div>
+        </div>
+        <div class="form-group" [class.has-duplicate-error]="cedulaExists && cedulaChecked">
+          <label class="form-label">Cédula</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [class.duplicate-error]="cedulaExists && cedulaChecked"
+            [(ngModel)]="patient.cedula"
+            name="cedula"
+            pattern="^[VEJPG][0-9]{3,8}$"
+            placeholder="Ej: V123, E1234567"
+            (blur)="validateCedula()"
+            #cedula="ngModel">
+          <div class="error-message" *ngIf="cedula.invalid && cedula.touched && !cedulaExists">
+            <span *ngIf="cedula.errors?.['pattern']">Formato inválido: letra V, E, J, P o G y al menos 3 dígitos (ej. V123).</span>
+            <span *ngIf="cedula.errors?.['cedulaInvalid']">Cédula inválida. Verifica el número</span>
+          </div>
+          <div class="error-message field-duplicate-error" *ngIf="cedulaExists && cedulaChecked">
+            <span *ngIf="isEdit">La cédula ya está siendo usada por otro paciente.</span>
+            <span *ngIf="!isEdit">Esta cédula ya corresponde a un paciente vinculado a su historial. Busque al paciente en su lista.</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Edad *</label>
+          <input 
+            type="number" 
+            class="form-input" 
+            [(ngModel)]="patient.edad"
+            name="edad"
+            required
+            min="0"
+            max="120"
+            #edad="ngModel">
+          <div class="error-message" *ngIf="edad.invalid && edad.touched">
+            <span *ngIf="edad.errors?.['required']">La edad es requerida</span>
+            <span *ngIf="edad.errors?.['min']">La edad debe ser mayor a 0</span>
+            <span *ngIf="edad.errors?.['max']">La edad debe ser menor a 120</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sexo *</label>
+          <select 
+            class="form-input" 
+            [(ngModel)]="patient.sexo"
+            name="sexo"
+            required
+            #sexo="ngModel">
+            <option value="">Seleccionar sexo</option>
+            <option value="Femenino">Femenino</option>
+            <option value="Masculino">Masculino</option>
+          </select>
+          <div class="error-message" *ngIf="sexo.invalid && sexo.touched">
+            El sexo es requerido
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Información de Contacto</h3>
+      <div class="form-grid">
+        <div class="form-group" [class.has-duplicate-error]="emailExists && emailChecked">
+          <label class="form-label">Email *</label>
+          <input 
+            type="email" 
+            class="form-input" 
+            [class.duplicate-error]="emailExists && emailChecked"
+            [(ngModel)]="patient.email"
+            name="email"
+            required
+            email
+            placeholder="ejemplo@correo.com"
+            (blur)="validateEmail()"
+            #email="ngModel">
+          <div class="error-message" *ngIf="email.invalid && email.touched && !emailExists">
+            <span *ngIf="email.errors?.['required']">El email es requerido</span>
+            <span *ngIf="email.errors?.['email']">Formato de email inválido</span>
+          </div>
+          <div class="error-message field-duplicate-error" *ngIf="emailExists && emailChecked">
+            <span>El correo electrónico ya está siendo usado por otro paciente.</span>
+          </div>
+        </div>
+        <div class="form-group" [class.has-duplicate-error]="telefonoExists && telefonoChecked">
+          <label class="form-label">Teléfono *</label>
+          <input 
+            type="tel" 
+            class="form-input" 
+            [class.duplicate-error]="telefonoExists && telefonoChecked"
+            [(ngModel)]="patient.telefono"
+            name="telefono"
+            required
+            placeholder="Ej: 0412-1234567"
+            (blur)="validateTelefono()"
+            #telefono="ngModel">
+          <div class="error-message" *ngIf="telefono.invalid && telefono.touched && !telefonoExists">
+            El teléfono es requerido
+          </div>
+          <div class="error-message field-duplicate-error" *ngIf="telefonoExists && telefonoChecked">
+            <span>El teléfono ya está siendo usado por otro paciente.</span>
+          </div>
+        </div>
+        <div class="form-group" style="grid-column: 1 / -1;">
+          <label class="form-label">Remitido por</label>
+          <input 
+            type="text" 
+            class="form-input" 
+            [(ngModel)]="patient.remitido_por"
+            name="remitido_por"
+            placeholder="Persona o institución que remitió al paciente (opcional)">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions" *ngIf="isEdit && patientId">
+      <a [routerLink]="['/patients', patientId, 'antecedentes']" class="btn btn-outline">
+        📋 Antecedentes del paciente
+      </a>
+    </div>
+    <div class="form-actions">
+      <button 
+        type="button" 
+        class="btn btn-secondary" 
+        (click)="onCancel()">
+        Cancelar
+      </button>
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="loading || emailExists || telefonoExists || (cedulaExists && cedulaChecked)">
+        <span *ngIf="loading" class="spinner"></span>
+        {{ isEdit ? 'Actualizar' : 'Crear' }} Paciente
+      </button>
+    </div>
+  </form>
+
+  <div class="loading" *ngIf="(loading || loadingPatientData) && !isEdit">
+    <div class="spinner"></div>
+    <p>{{ loadingPatientData ? 'Cargando datos del paciente...' : 'Creando paciente...' }}</p>
+  </div>
+
+  <!-- Panel de éxito al crear paciente (se muestra tras cargar los datos generales) -->
+  <div class="success-actions-panel" *ngIf="showSuccessActions && patientCreated && !isEdit && patientId && !loadingPatientData">
+    <h3>✅ Paciente registrado exitosamente</h3>
+    <p class="success-patient-name">{{ patient.nombres }} {{ patient.apellidos }}</p>
+    <p class="success-hint">¿Qué desea hacer ahora?</p>
+    <div class="success-actions">
+      <a [routerLink]="['/admin/consultas/nueva']" [queryParams]="{ paciente_id: patientId }" class="btn btn-primary">
+        📅 Agendar consulta médica
+      </a>
+      <a [routerLink]="['/patients', patientId, 'antecedentes']" class="btn btn-outline-primary">
+        📋 Antecedentes del paciente
+      </a>
+      <button type="button" class="btn btn-secondary" (click)="goToList()">
+        Ir a lista de pacientes
+      </button>
+    </div>
+  </div>
+</div>
